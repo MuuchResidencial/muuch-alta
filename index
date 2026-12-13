@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>MÚUCH' — Alta de privada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#111111; --negro-2:#1d1d1d; --oro:#B8933E; --oro-claro:#F0D48A; --oro-med:#D9AE52; --oro-suave:rgba(184,147,62,.12);
+  --fondo:#F6F4EF; --linea:#E4DED2; --tinta:#1B1B1B; --gris:#6B6760;
+  --verde:#2E7D5B; --verde-bg:#E4F3EC; --amarillo:#B7862A; --amarillo-bg:#FBF1DC; --rojo:#B0463A; --rojo-bg:#FBEAE7;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--fondo);color:var(--tinta);min-height:100vh}
+.hidden{display:none!important}
+.pantalla{display:none;min-height:100vh;flex-direction:column}
+.pantalla.activa{display:flex}
+.serif{font-family:'Playfair Display',Georgia,serif}
+
+/* Encabezado */
+.cab{background:var(--negro);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.cab .atras{background:none;border:none;color:var(--oro-claro);font-size:22px;padding:2px 6px;cursor:pointer}
+.cab h1{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;line-height:1.2}
+.cab p{font-size:11.5px;color:var(--oro-claro);margin-top:2px}
+.cab .der{margin-left:auto;display:flex;gap:8px;align-items:center}
+.estado{font-size:11px;padding:4px 9px;border-radius:20px;background:#2b2b2b;color:#ddd;white-space:nowrap}
+.estado.ok{background:#1f3a2e;color:#9fe0bf}.estado.pend{background:#4a3a14;color:var(--oro-claro)}.estado.err{background:#4a1f1a;color:#f3b4aa}
+
+.contenido{flex:1;width:100%;max-width:560px;margin:0 auto;padding:14px 14px 90px}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.tarjeta h2{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:10px}
+.sub{font-size:12px;color:var(--gris);line-height:1.45}
+.titulo-sec{font-size:11.5px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.7px;margin:18px 2px 8px}
+label{display:block;font-size:12.5px;font-weight:600;color:#3b3833;margin-bottom:5px}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;padding:12px 13px;border:1.5px solid var(--linea);border-radius:11px;font-size:15px;background:#FCFBF8;color:var(--tinta);font-family:inherit}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--oro)}
+.campo{margin-bottom:13px}
+.btn{display:block;width:100%;border:none;border-radius:13px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+.btn-oro{background:linear-gradient(135deg,var(--oro-claro),var(--oro-med));color:var(--tinta);border:1.5px solid #C79A3B}
+.btn-negro{background:var(--negro);color:#fff}
+.btn-claro{background:#fff;color:var(--tinta);border:1.5px solid var(--linea)}
+.btn-wa{background:#25D366;color:#fff}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.btn-chico{border:1.5px solid var(--linea);background:#fff;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--tinta)}
+.error{background:var(--rojo-bg);color:var(--rojo);border-radius:10px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+.ok-msg{background:var(--verde-bg);color:var(--verde);border-radius:10px;padding:11px 13px;font-size:13px;margin-bottom:12px;font-weight:600}
+.cargando{text-align:center;padding:40px 10px;color:var(--gris);font-size:13px}
+
+/* Login */
+#p-login{background:radial-gradient(ellipse at 30% 0%,#2a2a2a 0%,var(--negro) 70%);align-items:center;justify-content:center;padding:28px 22px}
+.logo{text-align:center;margin-bottom:30px;color:#fff}
+.logo .marca{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:var(--oro-claro);letter-spacing:1px}
+.logo .lema{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#cfc6b0;margin-top:6px}
+.caja-login{width:100%;max-width:360px;background:#fff;border-radius:18px;padding:20px}
+
+/* Lista de altas */
+.alta-item{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.alta-item .nom{font-weight:700;font-size:15px}
+.alta-item .meta{font-size:11.5px;color:var(--gris);margin-top:3px}
+.chip-est{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.chip-est.Borrador{background:var(--amarillo-bg);color:var(--amarillo)}
+.chip-est.Firmada{background:var(--verde-bg);color:var(--verde)}
+
+/* Pestañas inferiores */
+.pestanas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--linea);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.pestanas button{flex:1;background:none;border:none;padding:10px 4px 9px;font-size:11px;font-weight:700;color:var(--gris);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.pestanas button .ic{font-size:19px}
+.pestanas button.activa{color:var(--oro)}
+
+/* Secciones */
+.sec-item{cursor:pointer}
+.sec-fila{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec-fila .n{font-weight:700;font-size:15px}
+.sec-fila .c{font-size:12.5px;color:var(--gris);white-space:nowrap}
+.barra{height:7px;border-radius:6px;background:#EEE9DE;overflow:hidden;margin-top:9px}
+.barra>div{height:100%;background:linear-gradient(90deg,var(--oro-med),var(--oro));border-radius:6px}
+.barra.completa>div{background:var(--verde)}
+.oblig-pend{font-size:11.5px;color:var(--rojo);margin-top:6px;font-weight:600}
+
+/* Preguntas */
+.preg{scroll-margin-top:80px}
+.preg .q{font-weight:700;font-size:14.5px;line-height:1.35}
+.preg .q .ast{color:var(--rojo)}
+.preg .cfg{font-size:11.5px;color:var(--oro);margin:4px 0 10px;font-weight:600}
+.preg.respondida{border-left:4px solid var(--verde)}
+.preg.na{border-left:4px solid #bbb}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--linea);background:#fff;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer;color:var(--tinta)}
+.chip.sel{background:var(--negro);color:#fff;border-color:var(--negro)}
+.fila-acc{display:flex;justify-content:flex-end;margin-top:8px}
+.link-na{background:none;border:none;color:var(--gris);font-size:12px;text-decoration:underline;cursor:pointer}
+.archivos a{display:block;font-size:13px;color:var(--oro);font-weight:600;margin:4px 0;word-break:break-all}
+
+/* Recorrido */
+.zona-item{display:flex;align-items:center;gap:12px;cursor:pointer}
+.punto{width:14px;height:14px;border-radius:50%;flex-shrink:0;background:#D6D0C4;border:2px solid #fff;box-shadow:0 0 0 1px #ccc}
+.punto.verde{background:var(--verde)}.punto.amarillo{background:var(--amarillo)}.punto.rojo{background:var(--rojo)}
+.zona-item .nom{font-weight:700;font-size:14.5px}
+.zona-item .meta{font-size:11.5px;color:var(--gris);margin-top:2px}
+.zona-item .flecha{margin-left:auto;color:var(--oro);font-size:22px}
+.grupo-rep{border:1.5px dashed var(--linea);border-radius:16px;padding:12px;margin-bottom:12px;background:#FCFBF8}
+.grupo-rep .tit{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.semaforo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.semaforo button{border:2px solid var(--linea);background:#fff;border-radius:12px;padding:12px 4px;font-size:13.5px;font-weight:700;cursor:pointer}
+.semaforo .verde.sel{background:var(--verde-bg);border-color:var(--verde);color:var(--verde)}
+.semaforo .amarillo.sel{background:var(--amarillo-bg);border-color:var(--amarillo);color:var(--amarillo)}
+.semaforo .rojo.sel{background:var(--rojo-bg);border-color:var(--rojo);color:var(--rojo)}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.foto{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee;border:1px solid var(--linea)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer}
+.foto .tag{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;padding:3px 5px;text-align:center}
+.btn-foto{display:flex;align-items:center;justify-content:center;gap:8px}
+.cuenta-fotos{font-size:12.5px;font-weight:700}
+.cuenta-fotos.falta{color:var(--rojo)}.cuenta-fotos.listo{color:var(--verde)}
+
+/* Cierre */
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #F0ECE3}
+.chk:last-child{border-bottom:none}
+.chk .ic{font-size:17px;width:22px;text-align:center}
+.chk .tx{font-size:13.5px;line-height:1.4}
+.chk .tx small{display:block;color:var(--gris);font-size:12px;margin-top:2px}
+.asis{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}
+.asis select{grid-column:1/3}
+.asis input,.asis select{padding:10px;font-size:14px}
+.firma-caja{border:1.5px dashed var(--oro);border-radius:12px;background:#fff;position:relative;touch-action:none}
+.firma-caja canvas{display:block;width:100%;height:170px;border-radius:12px}
+.firma-caja .guia{position:absolute;left:14px;right:14px;bottom:34px;border-bottom:1px solid #ccc;pointer-events:none}
+.firma-caja .ph{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:11px;color:#aaa;pointer-events:none}
+.firmada-caja{background:var(--verde-bg);border:1.5px solid var(--verde);border-radius:16px;padding:18px;text-align:center}
+.huella{font-family:monospace;font-size:10.5px;color:var(--gris);word-break:break-all;margin-top:8px}
+.aviso-texto{font-size:12.5px;line-height:1.55;color:#3b3833;background:#FCFBF8;border:1px solid var(--linea);border-radius:10px;padding:12px;max-height:220px;overflow:auto;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- ═════════ LOGIN ═════════ -->
+<div class="pantalla activa" id="p-login">
+  <div class="logo"><div class="marca">MÚUCH'</div><div class="lema">Administración Residencial</div></div>
+  <div class="caja-login">
+    <div class="campo"><label>Nombre</label><input type="text" id="l-nombre" autocomplete="username" placeholder="Tu nombre"></div>
+    <div class="campo"><label>Clave</label><input type="password" id="l-clave" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••••"></div>
+    <div id="l-error" class="error hidden"></div>
+    <button class="btn btn-oro" id="l-btn" onclick="entrar()">Entrar</button>
+  </div>
+</div>
+
+<!-- ═════════ LISTA DE ALTAS ═════════ -->
+<div class="pantalla" id="p-altas">
+  <div class="cab">
+    <div><h1>Alta de privadas</h1><p id="altas-sub">Entrevista · recorrido · acta</p></div>
+    <div class="der"><button class="btn-chico" onclick="salir()">Salir</button></div>
+  </div>
+  <div class="contenido">
+    <div class="tarjeta">
+      <h2>Nueva alta</h2>
+      <div class="campo"><label>Nombre de la privada</label><input type="text" id="nueva-privada" maxlength="80" placeholder="Ej. Privada Erizo"></div>
+      <div id="nueva-error" class="error hidden"></div>
+      <button class="btn btn-oro" onclick="crearAlta()">Empezar alta</button>
+    </div>
+    <div class="titulo-sec">Altas registradas</div>
+    <div id="lista-altas"><div class="cargando">Cargando…</div></div>
+  </div>
+</div>
+
+<!-- ═════════ ALTA (entrevista / recorrido / cierre) ═════════ -->
+<div class="pantalla" id="p-alta">
+  <div class="cab">
+    <button class="atras" onclick="volverALista()">←</button>
+    <div style="min-width:0"><h1 id="alta-titulo">Privada</h1><p id="alta-sub">Folio</p></div>
+    <div class="der"><span class="estado" id="estado-guardado">—</span></div>
+  </div>
+  <div class="contenido" id="alta-contenido"></div>
+  <div class="pestanas" id="pestanas">
+    <button data-t="entrevista" onclick="cambiarPestana('entrevista')"><span class="ic">🗣️</span>Entrevista</button>
+    <button data-t="recorrido" onclick="cambiarPestana('recorrido')"><span class="ic">📷</span>Recorrido</button>
+    <button data-t="cierre" onclick="cambiarPestana('cierre')"><span class="ic">✍️</span>Cierre</button>
+  </div>
+</div>
+
+<!-- ═════════ SECCIÓN DE LA ENTREVISTA ═════════ -->
+<div class="pantalla" id="p-seccion">
+  <div class="cab">
+    <button class="atras" onclick="volverAAlta('entrevista')">←</button>
+    <div style="min-width:0"><h1 id="sec-titulo">Sección</h1><p id="sec-sub"></p></div>
+    <div class="der"><span class="estado" id="estado-guardado-2">—</span></div>
+  </div>
+  <div class="contenido" id="sec-contenido"></div>
+</div>
+
+<!-- ═════════ ZONA DEL RECORRIDO ═════════ -->
+<div class="pantalla" id="p-zona">
+  <div class="cab">
+    <button class="atras" onclick="volverAAlta('recorrido')">←</button>
+    <div style="min-width:0"><h1 id="zona-titulo">Zona</h1><p id="zona-sub"></p></div>
+    <div class="der"><span class="estado" id="estado-guardado-3">—</span></div>
+  </div>
+  <div class="contenido" id="zona-contenido"></div>
+</div>
+
+<input type="file" id="in-foto" accept="image/*" capture="environment" multiple class="hidden">
+<input type="file" id="in-archivo" accept="image/*,application/pdf,.xlsx,.xls,.csv" multiple class="hidden">
+
+<script>
+/* ⚙️ Pega aquí la URL /exec de la implementación del backend CENTRAL de MÚUCH' */
+const API_URL = "https://script.google.com/macros/s/AKfycbwE2CM1gI1RSWxvhrKwxogUi6ZOUXTIIi_totMe1w4fOecdnVGLU_NjNfyd0k6GFIJb/exec";
+
+const AVISO_PRIVACIDAD = "MÚUCH' Administración Residencial recaba en esta entrevista datos de la privada y, en su caso, nombres y medios de contacto de los integrantes del comité y de quienes participan en la visita. Los usamos solo para preparar la propuesta de administración y, si se contrata, para configurar la plataforma de la privada. No los vendemos ni los compartimos con terceros ajenos al servicio. Las fotos del recorrido son de áreas comunes y se guardan en una carpeta privada. Puede pedir en cualquier momento que se corrijan o eliminen sus datos escribiendo a MÚUCH'.";
+
+let token = null, yo = null;
+let A = null;                 // datos del alta abierta (respuesta de abrirAlta)
+let pestana = 'entrevista';
+let seccionActual = null, zonaActual = null;
+let ultimaPos = null, vigiaGPS = null;
+
+/* ══════════ utilidades ══════════ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s === null || s === undefined ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function linkDrive(u){ return /^https:\/\/(drive|docs)\.google\.com\//.test(String(u || '')); }
+function mostrar(id){
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  $(id).classList.add('activa');
+  window.scrollTo(0, 0);
+}
+function firmada(){ return A && A.alta.estatus === 'Firmada'; }
+
+async function api(accion, datos){
+  const cuerpo = Object.assign({ accion }, datos || {});
+  if (token) cuerpo.token = token;
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(cuerpo) });
+  const data = await res.json();
+  if (data && data.sesionExpirada){
+    token = null;
+    alert(data.error || 'Tu sesión expiró. Vuelve a entrar.');
+    mostrar('p-login');
+    throw new Error('sesion');
+  }
+  return data;
+}
+
+/* ══════════ acceso ══════════ */
+async function entrar(){
+  const nombre = $('l-nombre').value.trim(), clave = $('l-clave').value.trim();
+  const err = $('l-error'); err.classList.add('hidden');
+  if (!nombre || !clave){ err.textContent = 'Escribe tu nombre y tu clave.'; err.classList.remove('hidden'); return; }
+  $('l-btn').disabled = true;
+  try {
+    const r = await api('login', { nombre, clave });
+    if (r.error || !r.token){ err.textContent = r.error || 'No se pudo entrar.'; err.classList.remove('hidden'); return; }
+    token = r.token; yo = { nombre: r.nombre, rol: r.rol };
+    $('l-clave').value = '';
+    $('altas-sub').textContent = 'Hola, ' + r.nombre;
+    mostrar('p-altas');
+    cargarAltas();
+  } catch(e){ if (e.message !== 'sesion'){ err.textContent = 'No se pudo conectar. Revisa tu señal.'; err.classList.remove('hidden'); } }
+  finally { $('l-btn').disabled = false; }
+}
+function salir(){
+  if (token) fetch(API_URL, { method: 'POST', body: JSON.stringify({ accion: 'cerrarSesion', token }) }).catch(() => {});
+  token = null; yo = null; A = null;
+  mostrar('p-login');
+}
+
+/* ══════════ lista de altas ══════════ */
+async function cargarAltas(){
+  const cont = $('lista-altas');
+  cont.innerHTML = '<div class="cargando">Cargando…</div>';
+  try {
+    const l = await api('listaAltas');
+    if (l.error){ cont.innerHTML = '<div class="error">' + esc(l.error) + '</div>'; return; }
+    if (!l.length){ cont.innerHTML = '<div class="cargando">Todavía no hay altas.</div>'; return; }
+    cont.innerHTML = l.map(a => `
+      <div class="tarjeta alta-item" data-id="${esc(a.id)}" onclick="abrirAlta(this.dataset.id)">
+        <div style="min-width:0"><div class="nom">${esc(a.privada)}</div><div class="meta">${esc(a.folio)} · ${esc(a.creada)} · ${esc(a.creadaPor)}</div></div>
+        <span class="chip-est ${esc(a.estatus)}">${esc(a.estatus)}</span>
+      </div>`).join('');
+  } catch(e){ if (e.message !== 'sesion') cont.innerHTML = '<div class="error">No se pudo conectar. Revisa tu señal.</div>'; }
+}
+async function crearAlta(){
+  const privada = $('nueva-privada').value.trim();
+  const err = $('nueva-error'); err.classList.add('hidden');
+  if (privada.length < 3){ err.textContent = 'Escribe el nombre de la privada.'; err.classList.remove('hidden'); return; }
+  try {
+    const r = await api('crearAlta', { privada });
+    if (r.error){ err.textContent = r.error; err.classList.remove('hidden'); return; }
+    $('nueva-privada').value = '';
+    abrirAlta(r.id);
+  } catch(e){ if (e.message !== 'sesion'){ err.textContent = 'No se pudo conectar.'; err.classList.remove('hidden'); } }
+}
+
+/* ══════════ abrir alta ══════════ */
+async function abrirAlta(id){
+  mostrar('p-alta');
+  $('alta-contenido').innerHTML = '<div class="cargando">Abriendo…</div>';
+  try {
+    const r = await api('abrirAlta', { id });
+    if (r.error){ $('alta-contenido').innerHTML = '<div class="error">' + esc(r.error) + '</div>'; return; }
+    A = r;
+    A.fotosPend = [];
+    cargarColaLocal();
+    $('alta-titulo').textContent = A.alta.privada;
+    $('alta-sub').textContent = A.alta.folio + (firmada() ? ' · Firmada' : ' · Borrador');
+    iniciarGPS();
+    await cargarFotosPendientes();
+    cambiarPestana(firmada() ? 'cierre' : 'entrevista');
+    vaciarCola();
+    reintentarFotos();
+  } catch(e){ if (e.message !== 'sesion') $('alta-contenido').innerHTML = '<div class="error">No se pudo abrir. Revisa tu señal y vuelve a intentar.</div>'; }
+}
+function volverALista(){
+  detenerGPS();
+  const pend = Object.keys(cola.r).length + Object.keys(cola.z).length + (A ? A.fotosPend.length : 0);
+  if (pend && !confirm('Hay ' + pend + ' cambio(s) sin enviar. Se quedan guardados en este teléfono y se enviarán cuando abras esta alta con señal. ¿Salir?')) return;
+  A = null;
+  mostrar('p-altas');
+  cargarAltas();
+}
+function volverAAlta(t){ mostrar('p-alta'); cambiarPestana(t); }
+function cambiarPestana(t){
+  pestana = t;
+  document.querySelectorAll('#pestanas button').forEach(b => b.classList.toggle('activa', b.dataset.t === t));
+  if (t === 'entrevista') pintarEntrevista();
+  else if (t === 'recorrido') pintarRecorrido();
+  else pintarCierre();
+}
+
+/* ══════════ guardado automático con cola (funciona sin señal) ══════════ */
+let cola = { r: {}, z: {} };      // r: preguntaId → valor · z: clave → {zonaId, nombre, semaforo, nota}
+let temporizador = null, enviando = false;
+
+function llaveCola(){ return 'muuch_cola_' + A.alta.id; }
+function guardarColaLocal(){ try { localStorage.setItem(llaveCola(), JSON.stringify(cola)); } catch(e){} }
+function cargarColaLocal(){
+  cola = { r: {}, z: {} };
+  try { const c = JSON.parse(localStorage.getItem(llaveCola()) || 'null'); if (c && c.r && c.z) cola = c; } catch(e){}
+  if (firmada()){ cola = { r: {}, z: {} }; guardarColaLocal(); return; }
+  Object.keys(cola.r).forEach(k => { A.respuestas[k] = { valor: cola.r[k] }; });
+  Object.keys(cola.z).forEach(k => { ponerZonaLocal(k, cola.z[k]); });
+}
+function ponerZonaLocal(clave, z){
+  const ex = A.recorrido.find(x => x.clave === clave);
+  if (ex) Object.assign(ex, z); else A.recorrido.push(Object.assign({ clave }, z));
+}
+function pintarEstado(texto, clase){
+  ['estado-guardado','estado-guardado-2','estado-guardado-3'].forEach(id => { const e = $(id); e.textContent = texto; e.className = 'estado ' + (clase || ''); });
+}
+function actualizarEstado(){
+  if (!A) return;
+  if (firmada()){ pintarEstado('Firmada 🔒', 'ok'); return; }
+  const n = Object.keys(cola.r).length + Object.keys(cola.z).length + A.fotosPend.length;
+  if (enviando) pintarEstado('Guardando…', 'pend');
+  else if (n) pintarEstado((navigator.onLine === false ? 'Sin señal · ' : 'Por guardar · ') + n, 'pend');
+  else pintarEstado('Guardado ✓', 'ok');
+}
+function encolarRespuesta(id, valor){
+  if (firmada()) return;
+  A.respuestas[id] = { valor };
+  cola.r[id] = valor;
+  guardarColaLocal();
+  programarEnvio();
+}
+function encolarZona(clave, datos){
+  if (firmada()) return;
+  ponerZonaLocal(clave, datos);
+  cola.z[clave] = datos;
+  guardarColaLocal();
+  programarEnvio();
+}
+function programarEnvio(){ actualizarEstado(); clearTimeout(temporizador); temporizador = setTimeout(vaciarCola, 800); }
+
+async function vaciarCola(){
+  if (!A || enviando || firmada()) { actualizarEstado(); return; }
+  const rIds = Object.keys(cola.r), zIds = Object.keys(cola.z);
+  if (!rIds.length && !zIds.length){ actualizarEstado(); return; }
+  enviando = true; actualizarEstado();
+  const altaId = A.alta.id;
+  try {
+    if (rIds.length){
+      const enviadas = {};
+      rIds.forEach(k => enviadas[k] = cola.r[k]);
+      const r = await api('guardarRespuestas', { id: altaId, respuestas: rIds.map(k => ({ preguntaId: k, valor: enviadas[k] })) });
+      if (r.error) throw new Error(r.error);
+      rIds.forEach(k => { if (cola.r[k] === enviadas[k]) delete cola.r[k]; });
+    }
+    for (const k of zIds){
+      const z = cola.z[k];
+      const r = await api('guardarZona', { id: altaId, clave: k, zonaId: z.zonaId, nombre: z.nombre, semaforo: z.semaforo, nota: z.nota });
+      if (r.error) throw new Error(r.error);
+      if (cola.z[k] === z) delete cola.z[k];
+    }
+    guardarColaLocal();
+  } catch(e){
+    if (e.message !== 'sesion' && /firmada|aviso|válid/i.test(e.message)) alert(e.message);
+    clearTimeout(temporizador); temporizador = setTimeout(vaciarCola, 15000);
+  } finally {
+    enviando = false; actualizarEstado();
+    if (Object.keys(cola.r).length || Object.keys(cola.z).length) { clearTimeout(temporizador); temporizador = setTimeout(vaciarCola, 15000); }
+  }
+}
+window.addEventListener('online', () => { vaciarCola(); reintentarFotos(); });
+
+/* ══════════ ENTREVISTA ══════════ */
+function seccionesDe(){
+  const orden = [];
+  A.catalogo.preguntas.forEach(q => { if (orden.indexOf(q.seccion) < 0) orden.push(q.seccion); });
+  return orden;
+}
+function respondida(q){ return !!String((A.respuestas[q.id] || {}).valor || '').trim(); }
+
+function pintarEntrevista(){
+  const c = $('alta-contenido');
+  if (!A.alta.avisoNombre){
+    c.innerHTML = `
+      <div class="tarjeta">
+        <h2>Aviso de privacidad</h2>
+        <div class="sub" style="margin-bottom:10px">Antes de empezar, léelo con el comité y registra quién lo acepta.</div>
+        <div class="aviso-texto">${esc(AVISO_PRIVACIDAD)}</div>
+        <div class="campo"><label>Nombre y cargo de quien acepta</label><input type="text" id="aviso-nombre" maxlength="80" placeholder="Ej. Juan Pérez, presidente"></div>
+        <div id="aviso-error" class="error hidden"></div>
+        <button class="btn btn-oro" onclick="aceptarAviso()" ${firmada() ? 'disabled' : ''}>Registrar aceptación</button>
+      </div>`;
+    actualizarEstado();
+    return;
+  }
+  const secs = seccionesDe();
+  const total = A.catalogo.preguntas.length, hechas = A.catalogo.preguntas.filter(respondida).length;
+  let h = `<div class="tarjeta"><div class="sec-fila"><div class="n">Avance de la entrevista</div><div class="c">${hechas} de ${total}</div></div>
+    <div class="barra ${hechas === total ? 'completa' : ''}"><div style="width:${Math.round(hechas * 100 / Math.max(total,1))}%"></div></div>
+    <div class="sub" style="margin-top:8px">Entra a la sección que toque según la plática. Todo se guarda solo.</div></div>`;
+  h += '<div class="titulo-sec">Secciones</div>';
+  secs.forEach(s => {
+    const qs = A.catalogo.preguntas.filter(q => q.seccion === s);
+    const r = qs.filter(respondida).length;
+    const ob = qs.filter(q => q.obligatoria && !respondida(q)).length;
+    h += `<div class="tarjeta sec-item" data-s="${esc(s)}" onclick="abrirSeccion(this.dataset.s)">
+      <div class="sec-fila"><div class="n">${esc(s)}</div><div class="c">${r}/${qs.length}</div></div>
+      <div class="barra ${r === qs.length ? 'completa' : ''}"><div style="width:${Math.round(r * 100 / qs.length)}%"></div></div>
+      ${ob ? `<div class="oblig-pend">${ob} obligatoria${ob > 1 ? 's' : ''} pendiente${ob > 1 ? 's' : ''}</div>` : ''}
+    </div>`;
+  });
+  h += `<div class="sub" style="text-align:center;margin-top:6px">Aviso de privacidad aceptado por ${esc(A.alta.avisoNombre)}</div>`;
+  c.innerHTML = h;
+  actualizarEstado();
+}
+
+async function aceptarAviso(){
+  const nombre = $('aviso-nombre').value.trim();
+  const err = $('aviso-error'); err.classList.add('hidden');
+  if (nombre.length < 3){ err.textContent = 'Escribe el nombre de quien acepta.'; err.classList.remove('hidden'); return; }
+  try {
+    const r = await api('aceptarAviso', { id: A.alta.id, nombre });
+    if (r.error){ err.textContent = r.error; err.classList.remove('hidden'); return; }
+    A.alta.avisoNombre = r.avisoNombre;
+    pintarEntrevista();
+  } catch(e){ if (e.message !== 'sesion'){ err.textContent = 'Necesitas señal para registrar el aviso.'; err.classList.remove('hidden'); } }
+}
+
+function abrirSeccion(s, irA){
+  seccionActual = s;
+  const qs = A.catalogo.preguntas.filter(q => q.seccion === s);
+  $('sec-titulo').textContent = s;
+  $('sec-sub').textContent = qs.length + ' preguntas · ' + A.alta.privada;
+  $('sec-contenido').innerHTML = qs.map(htmlPregunta).join('') +
+    `<button class="btn btn-negro" style="margin-top:6px" onclick="siguienteSeccion()">Siguiente sección →</button>`;
+  mostrar('p-seccion');
+  actualizarEstado();
+  if (irA){ const el = $('q-' + irA); if (el) el.scrollIntoView(); }
+}
+function siguienteSeccion(){
+  const secs = seccionesDe();
+  const i = secs.indexOf(seccionActual);
+  if (i >= 0 && i < secs.length - 1) abrirSeccion(secs[i + 1]); else volverAAlta('entrevista');
+}
+
+function htmlPregunta(q){
+  const v = String((A.respuestas[q.id] || {}).valor || '');
+  const dis = firmada() ? 'disabled' : '';
+  const na = v === 'No aplica';
+  let control = '';
+  const ent = `data-q="${esc(q.id)}"`;
+  if (q.tipo === 'opcion' || q.tipo === 'multiple'){
+    const sel = q.tipo === 'multiple' ? v.split(' · ').filter(String) : [v];
+    control = `<div class="chips" ${ent} data-tipo="${q.tipo}">` + q.opciones.map(o =>
+      `<button class="chip ${sel.indexOf(o) >= 0 ? 'sel' : ''}" ${dis} data-o="${esc(o)}" onclick="tocarChip(this)">${esc(o)}</button>`).join('') + `</div>`;
+  } else if (q.tipo === 'sino'){
+    const i = v.indexOf(' — ');
+    const base = i >= 0 ? v.slice(0, i) : v, nota = i >= 0 ? v.slice(i + 3) : '';
+    control = `<div class="chips" ${ent} data-tipo="sino">` + ['Sí', 'No'].map(o =>
+      `<button class="chip ${base === o ? 'sel' : ''}" ${dis} data-o="${o}" onclick="tocarChip(this)">${o}</button>`).join('') + `</div>
+      <textarea style="margin-top:8px;min-height:54px" placeholder="Nota (opcional)" ${dis} data-nota="${esc(q.id)}" oninput="cambioSino('${esc(q.id)}')">${esc(nota)}</textarea>`;
+  } else if (q.tipo === 'numero' || q.tipo === 'monto'){
+    control = `<input type="text" inputmode="decimal" ${ent} ${dis} value="${esc(na ? '' : v)}" placeholder="${q.tipo === 'monto' ? '$ 0.00' : '0'}" oninput="cambioTexto(this)">`;
+  } else if (q.tipo === 'ubicacion'){
+    const coord = /^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(v);
+    control = `<input type="text" ${ent} ${dis} value="${esc(na ? '' : v)}" placeholder="Pega el link de Maps o usa el botón" oninput="cambioTexto(this)">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-chico" ${dis} onclick="usarUbicacion('${esc(q.id)}')">📍 Usar mi ubicación</button>
+        ${coord ? `<a class="btn-chico" style="text-decoration:none" target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(v)}">Ver en mapa</a>` : ''}
+      </div>`;
+  } else if (q.tipo === 'archivo'){
+    const urls = na ? [] : v.split('\n').filter(linkDrive);
+    const nombres = {};
+    A.fotos.filter(f => f.tipo === 'archivo' && f.clave === q.id).forEach(f => { nombres[f.url] = f.nombre; });
+    control = `<div class="archivos" id="arch-${esc(q.id)}">${urls.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">📎 ${esc(nombres[u] || 'Archivo ' + (i + 1))}</a>`).join('')}</div>
+      <button class="btn-chico" ${dis} onclick="elegirArchivo('${esc(q.id)}')">📎 Subir foto o archivo</button>`;
+  } else {
+    const ph = q.tipo === 'lista' ? 'Uno por renglón' : 'Respuesta';
+    control = `<textarea ${ent} ${dis} placeholder="${ph}" oninput="cambioTexto(this)">${esc(na ? '' : v)}</textarea>`;
+  }
+  return `<div class="tarjeta preg ${v ? (na ? 'na' : 'respondida') : ''}" id="q-${esc(q.id)}">
+    <div class="q">${esc(q.pregunta)} ${q.obligatoria ? '<span class="ast">*</span>' : ''}</div>
+    ${q.configura ? `<div class="cfg">⚙️ ${esc(q.configura)}</div>` : '<div style="height:8px"></div>'}
+    ${control}
+    ${firmada() ? '' : `<div class="fila-acc"><button class="link-na" onclick="marcarNA('${esc(q.id)}')">${na ? 'Quitar "No aplica"' : 'No aplica'}</button></div>`}
+  </div>`;
+}
+function marcarPreg(id){
+  const el = $('q-' + id);
+  if (!el) return;
+  const v = String((A.respuestas[id] || {}).valor || '');
+  el.classList.toggle('respondida', !!v && v !== 'No aplica');
+  el.classList.toggle('na', v === 'No aplica');
+}
+function cambioTexto(el){ encolarRespuesta(el.dataset.q, el.value); marcarPreg(el.dataset.q); }
+function tocarChip(b){
+  const cont = b.parentElement, id = cont.dataset.q, tipo = cont.dataset.tipo;
+  if (tipo === 'multiple'){
+    b.classList.toggle('sel');
+    const v = [...cont.querySelectorAll('.chip.sel')].map(x => x.dataset.o).join(' · ');
+    encolarRespuesta(id, v);
+  } else {
+    const ya = b.classList.contains('sel');
+    cont.querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
+    if (!ya) b.classList.add('sel');
+    if (tipo === 'sino') return cambioSino(id);
+    encolarRespuesta(id, ya ? '' : b.dataset.o);
+  }
+  marcarPreg(id);
+}
+function cambioSino(id){
+  const sel = document.querySelector(`.chips[data-q="${id}"] .chip.sel`);
+  const nota = (document.querySelector(`[data-nota="${id}"]`) || {}).value || '';
+  const base = sel ? sel.dataset.o : '';
+  encolarRespuesta(id, base ? base + (nota.trim() ? ' — ' + nota.trim() : '') : (nota.trim() ? '— ' + nota.trim() : ''));
+  marcarPreg(id);
+}
+function marcarNA(id){
+  const v = String((A.respuestas[id] || {}).valor || '');
+  encolarRespuesta(id, v === 'No aplica' ? '' : 'No aplica');
+  const el = $('q-' + id);
+  const q = A.catalogo.preguntas.find(x => x.id === id);
+  el.outerHTML = htmlPregunta(q);
+}
+function usarUbicacion(id){
+  const poner = (lat, lng) => {
+    encolarRespuesta(id, lat.toFixed(6) + ', ' + lng.toFixed(6));
+    const q = A.catalogo.preguntas.find(x => x.id === id);
+    $('q-' + id).outerHTML = htmlPregunta(q);
+  };
+  if (ultimaPos && Date.now() - ultimaPos.t < 60000) return poner(ultimaPos.lat, ultimaPos.lng);
+  if (!navigator.geolocation){ alert('Este teléfono no da ubicación.'); return; }
+  navigator.geolocation.getCurrentPosition(p => poner(p.coords.latitude, p.coords.longitude),
+    () => alert('No se pudo obtener la ubicación. Revisa los permisos.'), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+}
+
+/* Archivos de preguntas (reglamento, cuentas, logo) */
+let archivoPara = null;
+function elegirArchivo(id){ archivoPara = id; $('in-archivo').value = ''; $('in-archivo').click(); }
+$('in-archivo').addEventListener('change', async ev => {
+  const id = archivoPara, files = [...ev.target.files];
+  if (!id || !files.length) return;
+  const cont = $('arch-' + id);
+  for (const f of files){
+    const aviso = document.createElement('div');
+    aviso.className = 'sub'; aviso.textContent = '⏳ Subiendo ' + f.name + '…';
+    cont.appendChild(aviso);
+    try {
+      if (f.size > 14 * 1024 * 1024) throw new Error('El archivo pesa más de 14 MB.');
+      const data = f.type.indexOf('image/') === 0 ? await comprimir(f, 1800, 0.8) : await leerComoDataURL(f);
+      const r = await api('subirFoto', { id: A.alta.id, tipo: 'archivo', clave: id, foto: data, nombre: f.name });
+      if (r.error) throw new Error(r.error);
+      A.fotos.push({ id: r.id, clave: id, url: r.url, tipo: 'archivo', nombre: f.name });
+      const actual = String((A.respuestas[id] || {}).valor || '');
+      const lista = (actual === 'No aplica' ? '' : actual).split('\n').filter(String).concat([r.url]);
+      encolarRespuesta(id, lista.join('\n'));
+    } catch(e){ if (e.message !== 'sesion') alert('No se subió ' + f.name + ': ' + (e.message === 'Failed to fetch' ? 'sin señal' : e.message)); }
+  }
+  const q = A.catalogo.preguntas.find(x => x.id === id);
+  if ($('q-' + id)) $('q-' + id).outerHTML = htmlPregunta(q);
+});
+function leerComoDataURL(f){ return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = mal; r.readAsDataURL(f); }); }
+
+/* ══════════ RECORRIDO ══════════ */
+function instanciasDe(z){ return A.recorrido.filter(r => r.zonaId === z.id); }
+function fotosDe(clave){
+  return A.fotos.filter(f => f.tipo !== 'archivo' && f.clave === clave).length + A.fotosPend.filter(f => f.clave === clave).length;
+}
+function htmlZonaItem(z, clave, nombre){
+  const r = A.recorrido.find(x => x.clave === clave);
+  const sem = r ? r.semaforo : '';
+  const n = fotosDe(clave);
+  const na = r && !sem && /^no aplica/i.test(r.nota || '');
+  const meta = na ? 'No aplica' : `${n}/${z.fotosMin} fotos` + (r && r.nota ? ' · ' + esc(r.nota.slice(0, 40)) + (r.nota.length > 40 ? '…' : '') : '');
+  return `<div class="tarjeta zona-item" data-z="${esc(z.id)}" data-c="${esc(clave)}" onclick="abrirZona(this.dataset.z, this.dataset.c)">
+    <span class="punto ${esc(sem)}"></span>
+    <div style="min-width:0"><div class="nom">${esc(nombre)}</div><div class="meta">${meta}</div></div>
+    <span class="flecha">›</span></div>`;
+}
+function pintarRecorrido(){
+  const c = $('alta-contenido');
+  const zs = A.catalogo.zonas;
+  let revisadas = 0, total = 0;
+  let h = '';
+  zs.forEach(z => {
+    if (z.repetible){
+      const inst = instanciasDe(z);
+      total += Math.max(inst.length, 1);
+      revisadas += inst.filter(r => r.semaforo || /^no aplica/i.test(r.nota || '')).length;
+      h += `<div class="grupo-rep"><div class="tit"><span>${esc(z.zona)} <span class="sub">(${inst.length})</span></span>
+        ${firmada() ? '' : `<button class="btn-chico" data-z="${esc(z.id)}" onclick="agregarInstancia(this.dataset.z)">+ Agregar</button>`}</div>
+        ${inst.length ? inst.map(r => htmlZonaItem(z, r.clave, r.nombre)).join('') : '<div class="sub">Agrega uno por cada ' + esc(z.zona.toLowerCase()) + '.</div>'}</div>`;
+    } else {
+      total++;
+      const r = A.recorrido.find(x => x.clave === z.id);
+      if (r && (r.semaforo || /^no aplica/i.test(r.nota || ''))) revisadas++;
+      h += htmlZonaItem(z, z.id, z.zona);
+    }
+  });
+  c.innerHTML = `<div class="tarjeta"><div class="sec-fila"><div class="n">Zonas revisadas</div><div class="c">${revisadas} de ${total}</div></div>
+    <div class="barra ${revisadas >= total ? 'completa' : ''}"><div style="width:${Math.round(revisadas * 100 / Math.max(total, 1))}%"></div></div>
+    <div class="sub" style="margin-top:8px">Califica cada zona con el semáforo y toma las fotos mínimas. Las fotos llevan la ubicación del teléfono.</div></div>` + h;
+  actualizarEstado();
+}
+function agregarInstancia(zonaId){
+  const z = A.catalogo.zonas.find(x => x.id === zonaId);
+  const inst = instanciasDe(z);
+  let n = inst.length + 1;
+  while (A.recorrido.some(r => r.clave === zonaId + '#' + n)) n++;
+  const nombre = prompt('Nombre de este ' + z.zona.toLowerCase() + ':', z.zona + ' ' + n);
+  if (!nombre || !nombre.trim()) return;
+  const clave = zonaId + '#' + n;
+  encolarZona(clave, { zonaId, nombre: nombre.trim().slice(0, 80), semaforo: '', nota: '' });
+  abrirZona(zonaId, clave);
+}
+function abrirZona(zonaId, clave){
+  const z = A.catalogo.zonas.find(x => x.id === zonaId);
+  zonaActual = { z, clave };
+  const r = A.recorrido.find(x => x.clave === clave) || { semaforo: '', nota: '', nombre: z.zona };
+  $('zona-titulo').textContent = r.nombre || z.zona;
+  $('zona-sub').textContent = z.seVuelve ? '⚙️ ' + z.seVuelve : A.alta.privada;
+  const dis = firmada() ? 'disabled' : '';
+  $('zona-contenido').innerHTML = `
+    <div class="tarjeta">
+      <div class="sub"><b>Qué fotografiar:</b> ${esc(z.fotografiar)}</div>
+      <div class="sub" style="margin-top:6px"><b>Qué anotar:</b> ${esc(z.anotar)}</div>
+    </div>
+    <div class="tarjeta">
+      <label>¿Cómo está?</label>
+      <div class="semaforo" id="semaforo">
+        <button class="verde ${r.semaforo === 'verde' ? 'sel' : ''}" ${dis} onclick="ponerSemaforo('verde')">🟢 Bien</button>
+        <button class="amarillo ${r.semaforo === 'amarillo' ? 'sel' : ''}" ${dis} onclick="ponerSemaforo('amarillo')">🟡 Atender</button>
+        <button class="rojo ${r.semaforo === 'rojo' ? 'sel' : ''}" ${dis} onclick="ponerSemaforo('rojo')">🔴 Urgente</button>
+      </div>
+      <div class="campo" style="margin-top:12px;margin-bottom:0"><label>Notas</label>
+        <textarea id="zona-nota" ${dis} placeholder="${esc(z.anotar)}" oninput="cambioZona()">${esc(r.nota || '')}</textarea></div>
+      ${firmada() ? '' : `<div class="fila-acc"><button class="link-na" onclick="zonaNoAplica()">Esta zona no existe aquí</button></div>`}
+    </div>
+    <div class="tarjeta">
+      <div class="sec-fila"><label style="margin:0">Fotos</label><span class="cuenta-fotos" id="cuenta-fotos"></span></div>
+      <div class="fotos" id="zona-fotos"></div>
+      ${firmada() ? '' : `<button class="btn btn-negro btn-foto" style="margin-top:12px" onclick="tomarFoto()">📷 Tomar foto</button>`}
+    </div>`;
+  pintarFotosZona();
+  mostrar('p-zona');
+  actualizarEstado();
+}
+function datosZonaActual(){
+  const r = A.recorrido.find(x => x.clave === zonaActual.clave);
+  return { zonaId: zonaActual.z.id, nombre: r ? r.nombre : zonaActual.z.zona, semaforo: r ? r.semaforo : '', nota: r ? r.nota : '' };
+}
+function ponerSemaforo(s){
+  const d = datosZonaActual();
+  d.semaforo = d.semaforo === s ? '' : s;
+  document.querySelectorAll('#semaforo button').forEach(b => b.classList.toggle('sel', b.classList.contains(d.semaforo) && !!d.semaforo));
+  encolarZona(zonaActual.clave, d);
+}
+function cambioZona(){ const d = datosZonaActual(); d.nota = $('zona-nota').value; encolarZona(zonaActual.clave, d); }
+function zonaNoAplica(){
+  const d = datosZonaActual();
+  d.semaforo = ''; d.nota = 'No aplica: esta zona no existe en la privada.';
+  encolarZona(zonaActual.clave, d);
+  abrirZona(zonaActual.z.id, zonaActual.clave);
+}
+function pintarFotosZona(){
+  const clave = zonaActual.clave;
+  const subidas = A.fotos.filter(f => f.tipo !== 'archivo' && f.clave === clave);
+  const pend = A.fotosPend.filter(f => f.clave === clave);
+  const g = $('zona-fotos');
+  g.innerHTML = subidas.map(f => `<div class="foto"><a href="${linkDrive(f.url) ? esc(f.url) : '#'}" target="_blank" rel="noopener">
+      <img src="${f.local ? esc(f.local) : (f.miniatura ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.miniatura) + '&sz=w300' : '')}" alt=""></a>
+      ${firmada() ? '' : `<button class="x" data-id="${esc(f.id)}" onclick="borrarFoto(this.dataset.id)">✕</button>`}</div>`).join('') +
+    pend.map(f => `<div class="foto"><img src="${esc(f.miniatura)}" alt=""><div class="tag">⏳ ${f.error ? 'sin señal' : 'subiendo…'}</div></div>`).join('');
+  const n = subidas.length + pend.length, min = zonaActual.z.fotosMin;
+  const cf = $('cuenta-fotos');
+  cf.textContent = n + ' de ' + min + ' mínimas';
+  cf.className = 'cuenta-fotos ' + (n >= min ? 'listo' : 'falta');
+}
+function tomarFoto(){ $('in-foto').value = ''; $('in-foto').click(); }
+$('in-foto').addEventListener('change', async ev => {
+  const files = [...ev.target.files];
+  if (!files.length || !zonaActual) return;
+  const clave = zonaActual.clave, zonaId = zonaActual.z.id;
+  if (!A.recorrido.find(x => x.clave === clave)) encolarZona(clave, datosZonaActual());
+  for (const f of files){
+    try {
+      const foto = await comprimir(f, 1600, 0.75);
+      const miniatura = await comprimir(f, 360, 0.6);
+      const item = { idLocal: 'L' + Date.now() + Math.random().toString(36).slice(2, 6), altaId: A.alta.id, clave, zonaId, foto, miniatura,
+        lat: ultimaPos ? ultimaPos.lat : '', lng: ultimaPos ? ultimaPos.lng : '' };
+      await idbGuardar(item);
+      A.fotosPend.push(item);
+    } catch(e){ alert('No se pudo leer la foto.'); }
+  }
+  if (zonaActual && zonaActual.clave === clave) pintarFotosZona();
+  actualizarEstado();
+  reintentarFotos();
+});
+async function borrarFoto(fid){
+  if (!confirm('¿Borrar esta foto?')) return;
+  try {
+    const r = await api('borrarFoto', { id: A.alta.id, fotoId: fid });
+    if (r.error){ alert(r.error); return; }
+    A.fotos = A.fotos.filter(f => f.id !== fid);
+    pintarFotosZona();
+  } catch(e){ if (e.message !== 'sesion') alert('Necesitas señal para borrar.'); }
+}
+
+/* Cola de fotos en el teléfono (IndexedDB): si no hay señal, se suben después */
+let subiendoFotos = false;
+async function reintentarFotos(){
+  if (!A || subiendoFotos || firmada() || !A.fotosPend.length) { actualizarEstado(); return; }
+  subiendoFotos = true; actualizarEstado();
+  try {
+    for (const item of A.fotosPend.slice()){
+      if (!A || item.altaId !== A.alta.id) continue;
+      try {
+        const r = await api('subirFoto', { id: item.altaId, clave: item.clave, foto: item.foto, miniatura: item.miniatura, lat: item.lat, lng: item.lng });
+        if (r.error){
+          item.error = true;
+          if (/firmada|no válid/i.test(r.error)) { await idbBorrar(item.idLocal); A.fotosPend = A.fotosPend.filter(x => x !== item); }
+          continue;
+        }
+        await idbBorrar(item.idLocal);
+        A.fotosPend = A.fotosPend.filter(x => x !== item);
+        A.fotos.push({ id: r.id, clave: item.clave, url: r.url, miniatura: r.miniatura, tipo: 'foto', local: item.miniatura });
+      } catch(e){ if (e.message === 'sesion') throw e; item.error = true; break; }
+      if (zonaActual && zonaActual.clave === item.clave && $('p-zona').classList.contains('activa')) pintarFotosZona();
+    }
+  } catch(e){} finally {
+    subiendoFotos = false; actualizarEstado();
+    if (A && A.fotosPend.length) setTimeout(reintentarFotos, 20000);
+    if (A && pestana === 'recorrido' && $('p-alta').classList.contains('activa')) pintarRecorrido();
+    if (zonaActual && $('p-zona').classList.contains('activa')) pintarFotosZona();
+  }
+}
+function idb(){
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open('muuch_alta', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'idLocal' });
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+  });
+}
+async function idbGuardar(item){ try { const db = await idb(); await new Promise((ok, mal) => { const t = db.transaction('fotos', 'readwrite'); t.objectStore('fotos').put(item); t.oncomplete = ok; t.onerror = mal; }); } catch(e){} }
+async function idbBorrar(id){ try { const db = await idb(); await new Promise(ok => { const t = db.transaction('fotos', 'readwrite'); t.objectStore('fotos').delete(id); t.oncomplete = ok; t.onerror = ok; }); } catch(e){} }
+async function cargarFotosPendientes(){
+  try {
+    const db = await idb();
+    const todas = await new Promise((ok, mal) => { const q = db.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok(q.result); q.onerror = mal; });
+    A.fotosPend = todas.filter(f => f.altaId === A.alta.id);
+  } catch(e){ A.fotosPend = []; }
+}
+
+/* Reduce la foto en el teléfono (más rápido de subir y no llena el Drive) */
+function comprimir(file, maxLado, calidad){
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      const f = Math.min(1, maxLado / Math.max(w, h));
+      w = Math.round(w * f); h = Math.round(h * f);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      ok(cv.toDataURL('image/jpeg', calidad));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('imagen')); };
+    img.src = url;
+  });
+}
+function iniciarGPS(){
+  if (!navigator.geolocation || vigiaGPS !== null) return;
+  try { vigiaGPS = navigator.geolocation.watchPosition(p => { ultimaPos = { lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() }; }, () => {}, { enableHighAccuracy: true, maximumAge: 30000 }); } catch(e){}
+}
+function detenerGPS(){ if (vigiaGPS !== null){ try { navigator.geolocation.clearWatch(vigiaGPS); } catch(e){} vigiaGPS = null; } }
+
+/* ══════════ CIERRE Y FIRMA ══════════ */
+function calcularPendientes(){
+  const preguntas = A.catalogo.preguntas.filter(q => q.obligatoria && !respondida(q));
+  const zonas = [];
+  A.catalogo.zonas.forEach(z => {
+    const inst = instanciasDe(z);
+    const lista = inst.length ? inst.map(r => ({ clave: r.clave, nombre: r.nombre, r })) : [{ clave: z.id, nombre: z.zona, r: A.recorrido.find(x => x.clave === z.id) }];
+    lista.forEach(it => {
+      if (it.r && !it.r.semaforo && /^no aplica/i.test(it.r.nota || '')) return;
+      if (fotosDe(it.clave) < z.fotosMin) zonas.push({ z, clave: it.clave, nombre: it.nombre });
+    });
+  });
+  const rojos = A.recorrido.filter(r => r.semaforo === 'rojo');
+  return { preguntas, zonas, rojos };
+}
+
+let firmasCanvas = {};
+function pintarCierre(){
+  const c = $('alta-contenido');
+  if (firmada()){
+    const msg = 'Acta de recepción de ' + A.alta.privada + ' (' + A.alta.folio + '): ' + A.alta.pdf;
+    c.innerHTML = `<div class="firmada-caja">
+        <div style="font-size:40px">✅</div>
+        <h2 class="serif" style="font-size:19px;margin:6px 0">Acta firmada</h2>
+        <div class="sub">${esc(A.alta.folio)} · ${esc(A.alta.firmadaFecha)}</div>
+        <div class="huella">Huella digital: ${esc(A.alta.huella)}</div>
+      </div>
+      <a class="btn btn-oro" style="margin-top:12px" href="${linkDrive(A.alta.pdf) ? esc(A.alta.pdf) : '#'}" target="_blank" rel="noopener">📄 Ver acta (PDF)</a>
+      <a class="btn btn-wa" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 Enviar al comité por WhatsApp</a>
+      <div class="sub" style="text-align:center;margin-top:12px">El acta ya no se puede modificar. Cualquier cambio se registra como anexo.</div>`;
+    actualizarEstado();
+    return;
+  }
+  const p = calcularPendientes();
+  const totalQ = A.catalogo.preguntas.length, hechas = A.catalogo.preguntas.filter(respondida).length;
+  let h = `<div class="tarjeta"><h2>Revisión antes de firmar</h2>
+    <div class="chk"><span class="ic">${A.alta.avisoNombre ? '✅' : '⛔'}</span><div class="tx">Aviso de privacidad<small>${A.alta.avisoNombre ? 'Aceptado por ' + esc(A.alta.avisoNombre) : 'Falta: se registra al inicio de la entrevista'}</small></div></div>
+    <div class="chk"><span class="ic">${p.preguntas.length ? '⚠️' : '✅'}</span><div class="tx">Entrevista: ${hechas} de ${totalQ} respondidas
+      <small>${p.preguntas.length ? p.preguntas.length + ' obligatoria(s) pendiente(s). Si se firma así, quedan como pendientes en el acta.' : 'Todas las obligatorias respondidas.'}</small>
+      ${p.preguntas.slice(0, 6).map(q => `<small><a href="#" style="color:var(--oro)" data-s="${esc(q.seccion)}" data-q="${esc(q.id)}" onclick="event.preventDefault();abrirSeccion(this.dataset.s,this.dataset.q)">› ${esc(q.pregunta)}</a></small>`).join('')}
+      ${p.preguntas.length > 6 ? `<small>y ${p.preguntas.length - 6} más…</small>` : ''}</div></div>
+    <div class="chk"><span class="ic">${p.zonas.length ? '⚠️' : '✅'}</span><div class="tx">Recorrido
+      <small>${p.zonas.length ? p.zonas.length + ' zona(s) sin las fotos mínimas: ' + p.zonas.slice(0, 5).map(z => esc(z.nombre)).join(', ') + (p.zonas.length > 5 ? '…' : '') : 'Todas las zonas con sus fotos.'}</small></div></div>
+    <div class="chk"><span class="ic">${p.rojos.length ? '🔴' : '🟢'}</span><div class="tx">Hallazgos urgentes: ${p.rojos.length}
+      ${p.rojos.map(r => `<small>${esc(r.nombre)}${r.nota ? ' — ' + esc(r.nota.slice(0, 60)) : ''}</small>`).join('')}</div></div>
+  </div>`;
+
+  h += `<div class="tarjeta"><h2>Asistentes</h2><div id="asistentes"></div>
+    <button class="btn-chico" onclick="agregarAsistente()">+ Agregar asistente</button>
+    <button class="btn-chico" onclick="guardarAsistentes()">Guardar asistentes</button>
+    <div id="asis-msg" class="sub" style="margin-top:8px"></div></div>`;
+
+  h += `<div class="tarjeta"><h2>Firmas</h2>
+    <div class="campo"><label>Firma por el comité: nombre</label><input type="text" id="f-nombre" maxlength="80" placeholder="Nombre completo"></div>
+    <div class="campo"><label>Cargo</label><input type="text" id="f-cargo" maxlength="60" placeholder="Ej. Presidente"></div>
+    <div class="firma-caja"><canvas id="firma-comite"></canvas><div class="guia"></div><div class="ph">Firme aquí con el dedo</div></div>
+    <div class="fila-acc"><button class="link-na" onclick="limpiarFirma('firma-comite')">Borrar firma</button></div>
+    <div class="campo" style="margin-top:6px"><label>Firma por MÚUCH': ${esc(yo ? yo.nombre : '')}</label></div>
+    <div class="firma-caja"><canvas id="firma-muuch"></canvas><div class="guia"></div><div class="ph">Firme aquí con el dedo</div></div>
+    <div class="fila-acc"><button class="link-na" onclick="limpiarFirma('firma-muuch')">Borrar firma</button></div>
+    <div id="firma-error" class="error hidden" style="margin-top:10px"></div>
+    <button class="btn btn-oro" style="margin-top:8px" id="btn-firmar" onclick="firmar()">Firmar y generar acta</button>
+    <div class="sub" style="margin-top:10px;text-align:center">Al firmar se genera el PDF, se guarda en la carpeta de la privada y el alta queda cerrada.</div>
+  </div>`;
+  c.innerHTML = h;
+  pintarAsistentes();
+  prepararFirma('firma-comite'); prepararFirma('firma-muuch');
+  actualizarEstado();
+}
+
+function pintarAsistentes(){
+  const lista = A.asistentes.length ? A.asistentes : [];
+  $('asistentes').innerHTML = lista.map((a, i) => `
+    <div class="asis" data-i="${i}">
+      <input type="text" placeholder="Nombre" maxlength="80" value="${esc(a.nombre)}" oninput="A.asistentes[${i}].nombre=this.value">
+      <input type="text" placeholder="Cargo" maxlength="60" value="${esc(a.cargo)}" oninput="A.asistentes[${i}].cargo=this.value">
+      <button class="btn-chico" onclick="A.asistentes.splice(${i},1);pintarAsistentes()">✕</button>
+      <select onchange="A.asistentes[${i}].parte=this.value"><option ${a.parte !== "MÚUCH'" ? 'selected' : ''}>Comité</option><option ${a.parte === "MÚUCH'" ? 'selected' : ''}>MÚUCH'</option></select>
+    </div>`).join('') || '<div class="sub" style="margin-bottom:8px">Agrega a quienes estuvieron en la entrevista y el recorrido.</div>';
+}
+function agregarAsistente(){ A.asistentes.push({ nombre: '', cargo: '', parte: 'Comité' }); pintarAsistentes(); }
+async function guardarAsistentes(){
+  try {
+    const r = await api('guardarAsistentes', { id: A.alta.id, asistentes: A.asistentes });
+    if (r.error){ $('asis-msg').textContent = r.error; return; }
+    A.asistentes = r.asistentes;
+    pintarAsistentes();
+    $('asis-msg').textContent = 'Asistentes guardados ✓';
+  } catch(e){ if (e.message !== 'sesion') $('asis-msg').textContent = 'Sin señal: vuelve a intentar.'; }
+}
+
+function prepararFirma(id){
+  const cv = $(id);
+  const r = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 320, h = cv.clientHeight || 170;
+  cv.width = w * r; cv.height = h * r;
+  const cx = cv.getContext('2d');
+  cx.scale(r, r); cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111';
+  firmasCanvas[id] = { cv, cx, trazos: 0 };
+  let dibujando = false, ult = null;
+  const pos = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); dibujando = true; ult = pos(e); cv.setPointerCapture(e.pointerId); firmasCanvas[id].trazos++; cv.parentElement.querySelector('.ph').style.display = 'none'; });
+  cv.addEventListener('pointermove', e => { if (!dibujando) return; const p = pos(e); cx.beginPath(); cx.moveTo(ult.x, ult.y); cx.lineTo(p.x, p.y); cx.stroke(); ult = p; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { dibujando = false; }));
+}
+function limpiarFirma(id){
+  const f = firmasCanvas[id];
+  f.cx.clearRect(0, 0, f.cv.width, f.cv.height);
+  f.trazos = 0;
+  f.cv.parentElement.querySelector('.ph').style.display = '';
+}
+
+async function firmar(){
+  const err = $('firma-error'); err.classList.add('hidden');
+  const mal = t => { err.textContent = t; err.classList.remove('hidden'); };
+  const nombreComite = $('f-nombre').value.trim(), cargoComite = $('f-cargo').value.trim();
+  if (!A.alta.avisoNombre) return mal('Falta registrar el aviso de privacidad (pestaña Entrevista).');
+  if (nombreComite.length < 3) return mal('Escribe el nombre de quien firma por el comité.');
+  if (!firmasCanvas['firma-comite'].trazos || !firmasCanvas['firma-muuch'].trazos) return mal('Faltan las dos firmas.');
+  if (Object.keys(cola.r).length || Object.keys(cola.z).length || A.fotosPend.length){
+    await vaciarCola(); await reintentarFotos();
+    if (Object.keys(cola.r).length || Object.keys(cola.z).length || A.fotosPend.length) return mal('Hay cambios o fotos sin enviar. Busca señal y espera a que diga "Guardado ✓".');
+  }
+  const p = calcularPendientes();
+  let aviso = '¿Firmar el acta de ' + A.alta.privada + '?\nDespués ya no se podrá modificar.';
+  if (p.preguntas.length || p.zonas.length) aviso += '\n\nQuedarán como pendientes: ' + p.preguntas.length + ' pregunta(s) y ' + p.zonas.length + ' zona(s).';
+  if (!confirm(aviso)) return;
+  const btn = $('btn-firmar'); btn.disabled = true; btn.textContent = 'Generando acta… (puede tardar un minuto)';
+  try {
+    if (A.asistentes.length) await api('guardarAsistentes', { id: A.alta.id, asistentes: A.asistentes });
+    const r = await api('firmarAlta', {
+      id: A.alta.id, nombreComite, cargoComite,
+      firmaComite: firmasCanvas['firma-comite'].cv.toDataURL('image/png'),
+      firmaMuuch: firmasCanvas['firma-muuch'].cv.toDataURL('image/png'),
+      lat: ultimaPos ? ultimaPos.lat : '', lng: ultimaPos ? ultimaPos.lng : ''
+    });
+    if (r.error) return mal(r.error);
+    A.alta.estatus = 'Firmada'; A.alta.pdf = r.pdf; A.alta.huella = r.huella; A.alta.firmadaFecha = r.fecha;
+    $('alta-sub').textContent = A.alta.folio + ' · Firmada';
+    pintarCierre();
+  } catch(e){ if (e.message !== 'sesion') mal('No se pudo conectar. Nada se firmó; vuelve a intentar con señal.'); }
+  finally { if ($('btn-firmar')){ btn.disabled = false; btn.textContent = 'Firmar y generar acta'; } }
+}
+
+$('l-clave').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+</script>
+</body>
+</html>
